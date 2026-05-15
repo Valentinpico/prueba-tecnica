@@ -1,0 +1,147 @@
+@page "/products/new"
+@page "/products/{Id:guid}/edit"
+@attribute [Authorize]
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager Nav
+
+<PageTitle>@(_isNew ? "New Product" : "Edit Product") — Inventory</PageTitle>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/products">Products</a></li>
+        <li class="breadcrumb-item active">@(_isNew ? "New" : "Edit")</li>
+    </ol>
+</nav>
+
+<h4 class="mb-4">@(_isNew ? "Add Product" : "Edit Product")</h4>
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (_loading && !_isNew)
+{
+    <div class="text-center my-5"><span class="spinner-border"></span></div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <EditForm Model="_form" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Name <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="_form.Name" />
+                </div>
+
+                @if (_isNew)
+                {
+                    <div class="mb-3">
+                        <label class="form-label">SKU <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="_form.SKU" />
+                        <small class="text-muted">Unique product identifier. Cannot be changed after creation.</small>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                    <InputText class="form-control" @bind-Value="_form.Category" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Quantity in Stock</label>
+                        <InputNumber class="form-control" @bind-Value="_form.QuantityInStock" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Unit Price</label>
+                        <InputNumber class="form-control" @bind-Value="_form.UnitPrice" />
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" disabled="@_saving">
+                        @if (_saving) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                        @(_isNew ? "Create" : "Save changes")
+                    </button>
+                    <a class="btn btn-outline-secondary" href="@(_isNew ? "/products" : $"/products/{Id}")">Cancel</a>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private bool _isNew => Id is null;
+    private readonly ProductForm _form = new();
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!_isNew)
+        {
+            _loading = true;
+            var client = ClientFactory.CreateClient("AuthApiClient");
+            var product = await client.GetFromJsonAsync<ProductDto>($"/api/products/{Id}");
+            if (product is not null)
+            {
+                _form.Name = product.Name;
+                _form.Category = product.Category;
+                _form.QuantityInStock = product.QuantityInStock;
+                _form.UnitPrice = product.UnitPrice;
+            }
+            _loading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        _saving = true;
+        _error = null;
+
+        var client = ClientFactory.CreateClient("AuthApiClient");
+        HttpResponseMessage response;
+
+        if (_isNew)
+        {
+            var req = new CreateProductRequest(_form.Name, _form.SKU, _form.Category, _form.QuantityInStock, _form.UnitPrice);
+            response = await client.PostAsJsonAsync("/api/products", req);
+        }
+        else
+        {
+            var req = new UpdateProductRequest(_form.Name, _form.Category, _form.QuantityInStock, _form.UnitPrice);
+            response = await client.PutAsJsonAsync($"/api/products/{Id}", req);
+        }
+
+        if (response.IsSuccessStatusCode)
+        {
+            Nav.NavigateTo("/products");
+        }
+        else
+        {
+            _error = response.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict => "A product with this SKU already exists.",
+                System.Net.HttpStatusCode.BadRequest => "Validation error. Check the fields and try again.",
+                _ => $"Unexpected error ({(int)response.StatusCode})."
+            };
+        }
+
+        _saving = false;
+    }
+
+    private class ProductForm
+    {
+        public string Name { get; set; } = "";
+        public string SKU { get; set; } = "";
+        public string Category { get; set; } = "";
+        public int QuantityInStock { get; set; }
+        public decimal UnitPrice { get; set; }
+    }
+}

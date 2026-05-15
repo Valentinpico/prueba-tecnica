@@ -1,0 +1,88 @@
+@inject IHttpClientFactory ClientFactory
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title">Register Movement</h5>
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-danger">@_error</div>
+        }
+        @if (_success)
+        {
+            <div class="alert alert-success">Movement registered successfully.</div>
+        }
+
+        <EditForm Model="_form" OnValidSubmit="HandleSubmit">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Type</label>
+                    <InputSelect class="form-select" @bind-Value="_form.Type">
+                        <option value="Inbound">Inbound</option>
+                        <option value="Outbound">Outbound</option>
+                    </InputSelect>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Quantity</label>
+                    <InputNumber class="form-control" @bind-Value="_form.Quantity" />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Reason</label>
+                    <InputText class="form-control" @bind-Value="_form.Reason" placeholder="e.g. Customer order #123" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100" disabled="@_loading">
+                        @if (_loading) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                        Register
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProductId { get; set; }
+    [Parameter] public EventCallback OnMovementRegistered { get; set; }
+
+    private readonly MovementForm _form = new() { Type = "Inbound" };
+    private bool _loading;
+    private string? _error;
+    private bool _success;
+
+    private async Task HandleSubmit()
+    {
+        _loading = true;
+        _error = null;
+        _success = false;
+
+        var client = ClientFactory.CreateClient("AuthApiClient");
+        var response = await client.PostAsJsonAsync(
+            $"/api/products/{ProductId}/movements",
+            new RegisterMovementRequest(_form.Type, _form.Quantity, _form.Reason));
+
+        if (response.IsSuccessStatusCode)
+        {
+            _success = true;
+            _form.Quantity = 0;
+            _form.Reason = "";
+            await OnMovementRegistered.InvokeAsync();
+        }
+        else
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            _error = response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity
+                ? "Insufficient stock for this outbound movement."
+                : $"Error: {(int)response.StatusCode}";
+        }
+
+        _loading = false;
+    }
+
+    private class MovementForm
+    {
+        public string Type { get; set; } = "Inbound";
+        public int Quantity { get; set; }
+        public string Reason { get; set; } = "";
+    }
+}
