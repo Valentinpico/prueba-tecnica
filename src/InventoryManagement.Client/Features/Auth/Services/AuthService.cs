@@ -1,9 +1,8 @@
 using System.Net.Http.Json;
-using System.Text.Json;
-using InventoryManagement.Client.Models;
+using InventoryManagement.Client.Features.Auth.Models;
 using Microsoft.JSInterop;
 
-namespace InventoryManagement.Client.Features.Auth;
+namespace InventoryManagement.Client.Features.Auth.Services;
 
 public class AuthService(IJSRuntime js, IHttpClientFactory clientFactory)
 {

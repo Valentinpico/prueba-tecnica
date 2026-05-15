@@ -1,4 +1,4 @@
-@inject IHttpClientFactory ClientFactory
+@inject ProductApiService ProductApi
 
 <div class="card mt-4">
     <div class="card-body">
@@ -56,9 +56,8 @@
         _error = null;
         _success = false;
 
-        var client = ClientFactory.CreateClient("AuthApiClient");
-        var response = await client.PostAsJsonAsync(
-            $"/api/products/{ProductId}/movements",
+        var response = await ProductApi.RegisterMovementAsync(
+            ProductId,
             new RegisterMovementRequest(_form.Type, _form.Quantity, _form.Reason));
 
         if (response.IsSuccessStatusCode)
@@ -70,7 +69,6 @@
         }
         else
         {
-            var body = await response.Content.ReadAsStringAsync();
             _error = response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity
                 ? "Insufficient stock for this outbound movement."
                 : $"Error: {(int)response.StatusCode}";

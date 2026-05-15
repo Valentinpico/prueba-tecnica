@@ -1,6 +1,6 @@
 @page "/products"
 @attribute [Authorize]
-@inject IHttpClientFactory ClientFactory
+@inject ProductApiService ProductApi
 @inject NavigationManager Nav
 @inject IConfiguration Config
 
@@ -87,15 +87,7 @@ else
     private async Task LoadProducts()
     {
         _loading = true;
-        var client = ClientFactory.CreateClient("AuthApiClient");
-
-        var url = "/api/products?";
-        if (!string.IsNullOrWhiteSpace(_categoryFilter))
-            url += $"category={Uri.EscapeDataString(_categoryFilter)}&";
-        if (_thresholdFilter.HasValue)
-            url += $"lowStockThreshold={_thresholdFilter.Value}";
-
-        var result = await client.GetFromJsonAsync<List<ProductDto>>(url.TrimEnd('?', '&'));
+        var result = await ProductApi.GetAllAsync(_categoryFilter, _thresholdFilter);
         _products = result ?? [];
         _loading = false;
     }

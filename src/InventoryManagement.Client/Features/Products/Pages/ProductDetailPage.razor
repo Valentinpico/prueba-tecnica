@@ -1,6 +1,6 @@
 @page "/products/{Id:guid}"
 @attribute [Authorize]
-@inject IHttpClientFactory ClientFactory
+@inject ProductApiService ProductApi
 @inject NavigationManager Nav
 
 <PageTitle>Product Detail — Inventory</PageTitle>
@@ -103,10 +103,8 @@ else
 
     private async Task Reload()
     {
-        var client = ClientFactory.CreateClient("AuthApiClient");
-
-        _product = await client.GetFromJsonAsync<ProductDto>($"/api/products/{Id}");
-        var moves = await client.GetFromJsonAsync<List<StockMovementDto>>($"/api/products/{Id}/movements");
+        _product = await ProductApi.GetByIdAsync(Id);
+        var moves = await ProductApi.GetMovementsAsync(Id);
         _movements = moves ?? [];
     }
 }

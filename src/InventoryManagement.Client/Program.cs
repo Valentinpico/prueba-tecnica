@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using InventoryManagement.Client;
-using InventoryManagement.Client.Features.Auth;
+using InventoryManagement.Client.Features.Auth.Services;
+using InventoryManagement.Client.Features.Products.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -24,5 +25,7 @@ builder.Services.AddHttpClient("ApiClient", client =>
 builder.Services.AddHttpClient("AuthApiClient", client =>
     client.BaseAddress = new Uri(apiBaseUrl))
     .AddHttpMessageHandler<AuthTokenHandler>();
+
+builder.Services.AddScoped<ProductApiService>();
 
 await builder.Build().RunAsync();

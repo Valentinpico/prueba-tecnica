@@ -2,7 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components.Authorization;
 
-namespace InventoryManagement.Client.Features.Auth;
+namespace InventoryManagement.Client.Features.Auth.Services;
 
 public class CustomAuthStateProvider(AuthService authService) : AuthenticationStateProvider
 {

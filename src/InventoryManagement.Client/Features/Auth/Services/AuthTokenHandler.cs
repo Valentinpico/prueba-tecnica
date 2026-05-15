@@ -1,4 +1,4 @@
-namespace InventoryManagement.Client.Features.Auth;
+namespace InventoryManagement.Client.Features.Auth.Services;
 
 public class AuthTokenHandler(AuthService authService) : DelegatingHandler
 {

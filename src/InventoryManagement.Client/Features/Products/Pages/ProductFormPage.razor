@@ -1,7 +1,7 @@
 @page "/products/new"
 @page "/products/{Id:guid}/edit"
 @attribute [Authorize]
-@inject IHttpClientFactory ClientFactory
+@inject ProductApiService ProductApi
 @inject NavigationManager Nav
 
 <PageTitle>@(_isNew ? "New Product" : "Edit Product") — Inventory</PageTitle>
@@ -87,8 +87,7 @@ else
         if (!_isNew)
         {
             _loading = true;
-            var client = ClientFactory.CreateClient("AuthApiClient");
-            var product = await client.GetFromJsonAsync<ProductDto>($"/api/products/{Id}");
+            var product = await ProductApi.GetByIdAsync(Id!.Value);
             if (product is not null)
             {
                 _form.Name = product.Name;
@@ -105,18 +104,17 @@ else
         _saving = true;
         _error = null;
 
-        var client = ClientFactory.CreateClient("AuthApiClient");
         HttpResponseMessage response;
 
         if (_isNew)
         {
             var req = new CreateProductRequest(_form.Name, _form.SKU, _form.Category, _form.QuantityInStock, _form.UnitPrice);
-            response = await client.PostAsJsonAsync("/api/products", req);
+            response = await ProductApi.CreateAsync(req);
         }
         else
         {
             var req = new UpdateProductRequest(_form.Name, _form.Category, _form.QuantityInStock, _form.UnitPrice);
-            response = await client.PutAsJsonAsync($"/api/products/{Id}", req);
+            response = await ProductApi.UpdateAsync(Id!.Value, req);
         }
 
         if (response.IsSuccessStatusCode)
