@@ -25,7 +25,6 @@ wwwroot/lib/
 .DS_Store
 Thumbs.db
 
-## Repo-internal files (not part of the submission)
 CLAUDE.md
 email.txt
 dotnet_senior_exercise.md
