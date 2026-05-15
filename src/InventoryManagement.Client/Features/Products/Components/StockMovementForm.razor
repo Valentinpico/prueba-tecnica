@@ -29,12 +29,11 @@
                 </div>
                 <div class="col-sm-5">
                     <label class="form-label small text-muted mb-1">Motivo</label>
-                    <InputText class="form-control form-control-sm @(_reasonInvalid ? "is-invalid" : "")"
-                               @bind-Value="_form.Reason"
+                    <InputText class="form-control form-control-sm" @bind-Value="_form.Reason"
                                placeholder="Ej: Orden de compra #123" />
                     @if (_reasonInvalid)
                     {
-                        <div class="invalid-feedback">El motivo es obligatorio.</div>
+                        <div class="text-danger small mt-1">El motivo es obligatorio.</div>
                     }
                 </div>
                 <div class="col-sm-3">
