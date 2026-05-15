@@ -1,9 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using InventoryManagement.Api.Features.Auth.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.IdentityModel.Tokens;
 
 namespace InventoryManagement.Api.Features.Auth;
 
@@ -19,60 +14,18 @@ public static class AuthEndpoints
         return app;
     }
 
-    private static async Task<IResult> Register(
-        RegisterRequest request,
-        UserManager<IdentityUser> userManager)
+    private static async Task<IResult> Register(RegisterRequest request, IAuthService svc)
     {
-        var user = new IdentityUser { UserName = request.Email, Email = request.Email };
-        var result = await userManager.CreateAsync(user, request.Password);
-
-        if (!result.Succeeded)
-        {
-            var errors = result.Errors.Select(e => e.Description);
+        var (success, errors) = await svc.RegisterAsync(request);
+        if (!success)
             return Results.BadRequest(new { errors });
-        }
 
-        return Results.Created($"/api/auth/users/{user.Id}", new { user.Id, user.Email });
+        return Results.Created("/api/auth/users", null);
     }
 
-    private static async Task<IResult> Login(
-        LoginRequest request,
-        UserManager<IdentityUser> userManager,
-        IConfiguration config)
+    private static async Task<IResult> Login(LoginRequest request, IAuthService svc)
     {
-        var user = await userManager.FindByEmailAsync(request.Email);
-        if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
-            return Results.Unauthorized();
-
-        var token = GenerateJwt(user, config);
-        return Results.Ok(token);
-    }
-
-    private static AuthResponse GenerateJwt(IdentityUser user, IConfiguration config)
-    {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expiry = int.Parse(config["Jwt:ExpiryMinutes"] ?? "480");
-        var expiresAt = DateTime.UtcNow.AddMinutes(expiry);
-
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email!),
-            new Claim(ClaimTypes.Name, user.Email!),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: config["Jwt:Issuer"],
-            audience: config["Jwt:Audience"],
-            claims: claims,
-            expires: expiresAt,
-            signingCredentials: creds);
-
-        return new AuthResponse(
-            new JwtSecurityTokenHandler().WriteToken(token),
-            user.Email!,
-            expiresAt);
+        var result = await svc.LoginAsync(request);
+        return result is null ? Results.Unauthorized() : Results.Ok(result);
     }
 }

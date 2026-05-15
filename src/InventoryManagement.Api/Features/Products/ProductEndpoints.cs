@@ -1,7 +1,5 @@
 using FluentValidation;
 using InventoryManagement.Api.Features.Products.Models;
-using InventoryManagement.Api.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.Api.Features.Products;
 
@@ -21,96 +19,71 @@ public static class ProductEndpoints
     }
 
     private static async Task<IResult> GetAll(
-        AppDbContext db,
+        IProductService svc,
         string? category = null,
         int? lowStockThreshold = null)
     {
-        var query = db.Products.AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(p => p.Category == category);
-
-        if (lowStockThreshold.HasValue)
-            query = query.Where(p => p.QuantityInStock <= lowStockThreshold.Value);
-
-        var products = await query
-            .OrderBy(p => p.Name)
-            .Select(p => ToDto(p))
-            .ToListAsync();
-
-        return Results.Ok(products);
+        var result = await svc.GetAllAsync(category, lowStockThreshold);
+        return Results.Ok(result);
     }
 
-    private static async Task<IResult> GetById(Guid id, AppDbContext db)
+    private static async Task<IResult> GetById(Guid id, IProductService svc)
     {
-        var product = await db.Products.FindAsync(id);
-        return product is null ? Results.NotFound() : Results.Ok(ToDto(product));
+        var result = await svc.GetByIdAsync(id);
+        return result is null ? Results.NotFound() : Results.Ok(result);
     }
 
     private static async Task<IResult> Create(
         CreateProductRequest request,
         IValidator<CreateProductRequest> validator,
-        AppDbContext db)
+        IProductService svc)
     {
         var validation = await validator.ValidateAsync(request);
         if (!validation.IsValid)
             return Results.ValidationProblem(validation.ToDictionary());
 
-        if (await db.Products.AnyAsync(p => p.SKU == request.SKU))
-            return Results.Conflict(new { error = $"SKU '{request.SKU}' already exists." });
-
-        var product = new Product
+        try
         {
-            Id = Guid.NewGuid(),
-            Name = request.Name,
-            SKU = request.SKU,
-            Category = request.Category,
-            QuantityInStock = request.QuantityInStock,
-            UnitPrice = request.UnitPrice,
-        };
-
-        db.Products.Add(product);
-        await db.SaveChangesAsync();
-
-        return Results.Created($"/api/products/{product.Id}", ToDto(product));
+            var result = await svc.CreateAsync(request);
+            return Results.Created($"/api/products/{result.Id}", result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.Conflict(new { error = ex.Message });
+        }
     }
 
     private static async Task<IResult> Update(
         Guid id,
         UpdateProductRequest request,
         IValidator<UpdateProductRequest> validator,
-        AppDbContext db)
+        IProductService svc)
     {
         var validation = await validator.ValidateAsync(request);
         if (!validation.IsValid)
             return Results.ValidationProblem(validation.ToDictionary());
 
-        var product = await db.Products.FindAsync(id);
-        if (product is null)
+        try
+        {
+            var result = await svc.UpdateAsync(id, request);
+            return Results.Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
             return Results.NotFound();
-
-        product.Name = request.Name;
-        product.Category = request.Category;
-        product.QuantityInStock = request.QuantityInStock;
-        product.UnitPrice = request.UnitPrice;
-
-        await db.SaveChangesAsync();
-        return Results.Ok(ToDto(product));
+        }
     }
 
-    private static async Task<IResult> Delete(Guid id, AppDbContext db)
+    private static async Task<IResult> Delete(Guid id, IProductService svc)
     {
-        var product = await db.Products.FindAsync(id);
-        if (product is null)
+        try
+        {
+            await svc.DeleteAsync(id);
+            return Results.NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
             return Results.NotFound();
-
-        db.Products.Remove(product);
-        await db.SaveChangesAsync();
-        return Results.NoContent();
+        }
     }
-
-    private static ProductDto ToDto(Product p) => new(
-        p.Id, p.Name, p.SKU, p.Category,
-        p.QuantityInStock, p.UnitPrice, p.CreatedAt,
-        p.CreatedBy, p.UpdatedBy);
 }
