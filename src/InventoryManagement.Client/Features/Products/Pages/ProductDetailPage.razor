@@ -23,6 +23,10 @@ else
             <h4 class="fw-semibold mb-1">@_product.Name <code class="fs-6 fw-normal text-secondary ms-2">@_product.SKU</code></h4>
             <span class="badge bg-light text-dark border me-2">@_product.Category</span>
             <span class="text-muted small">Creado @_product.CreatedAt.ToLocalTime().ToString("g") por @(_product.CreatedBy ?? "—")</span>
+            @if (_product.UpdatedAt.HasValue)
+            {
+                <span class="text-muted small ms-3">· Actualizado @_product.UpdatedAt.Value.ToLocalTime().ToString("g") por @(_product.UpdatedBy ?? "—")</span>
+            }
         </div>
         <a class="btn btn-outline-secondary btn-sm" href="/products/@Id/edit">Editar</a>
     </div>

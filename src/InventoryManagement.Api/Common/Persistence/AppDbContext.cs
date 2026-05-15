@@ -33,6 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
             if (entry.State is EntityState.Added or EntityState.Modified)
             {
                 entry.Entity.UpdatedBy = user;
+                entry.Entity.UpdatedAt = now;
             }
         }
 

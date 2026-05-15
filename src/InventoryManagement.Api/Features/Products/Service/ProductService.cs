@@ -66,5 +66,5 @@ public class ProductService(IProductRepository repository) : IProductService
     private static ProductDto ToDto(Product p) => new(
         p.Id, p.Name, p.SKU, p.Category,
         p.QuantityInStock, p.UnitPrice, p.CreatedAt,
-        p.CreatedBy, p.UpdatedBy);
+        p.CreatedBy, p.UpdatedBy, p.UpdatedAt);
 }

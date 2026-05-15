@@ -9,7 +9,8 @@ public record ProductDto(
     decimal UnitPrice,
     DateTime CreatedAt,
     string? CreatedBy,
-    string? UpdatedBy
+    string? UpdatedBy,
+    DateTime? UpdatedAt
 );
 
 public record CreateProductRequest(
