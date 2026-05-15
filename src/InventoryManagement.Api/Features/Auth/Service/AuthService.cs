@@ -9,9 +9,15 @@ namespace InventoryManagement.Api.Features.Auth;
 
 public class AuthService(UserManager<IdentityUser> userManager, IConfiguration config) : IAuthService
 {
+    public Task<(bool Success, IEnumerable<string> Errors)> ForgotPasswordAsync(ForgotPasswordRequest request)
+    {
+        return Task.FromResult((true, Enumerable.Empty<string>()));
+    }
+
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
+        
         if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
             return null;
 
