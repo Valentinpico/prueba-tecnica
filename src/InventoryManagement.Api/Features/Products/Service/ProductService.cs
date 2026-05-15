@@ -1,3 +1,4 @@
+using InventoryManagement.Api.Common.Exceptions;
 using InventoryManagement.Api.Features.Products.Models;
 
 namespace InventoryManagement.Api.Features.Products;
@@ -19,7 +20,7 @@ public class ProductService(IProductRepository repository) : IProductService
     public async Task<ProductDto> CreateAsync(CreateProductRequest request)
     {
         if (await repository.ExistsBySKUAsync(request.SKU))
-            throw new InvalidOperationException($"SKU '{request.SKU}' already exists.");
+            throw new ConflictException($"SKU '{request.SKU}' already exists.");
 
         var product = new Product
         {
@@ -40,7 +41,7 @@ public class ProductService(IProductRepository repository) : IProductService
     public async Task<ProductDto> UpdateAsync(Guid id, UpdateProductRequest request)
     {
         var product = await repository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"Product {id} not found.");
+            ?? throw new NotFoundException($"Product {id} not found.");
 
         product.Name = request.Name;
         product.Category = request.Category;
@@ -56,7 +57,7 @@ public class ProductService(IProductRepository repository) : IProductService
     public async Task DeleteAsync(Guid id)
     {
         var product = await repository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"Product {id} not found.");
+            ?? throw new NotFoundException($"Product {id} not found.");
 
         await repository.DeleteAsync(product);
         await repository.SaveChangesAsync();

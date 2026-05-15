@@ -27,19 +27,8 @@ public static class StockMovementEndpoints
         if (!validation.IsValid)
             return Results.ValidationProblem(validation.ToDictionary());
 
-        try
-        {
-            var result = await svc.RegisterAsync(productId, request);
-            return Results.Created($"/api/products/{productId}/movements/{result.Id}", result);
-        }
-        catch (KeyNotFoundException)
-        {
-            return Results.NotFound();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Results.UnprocessableEntity(new { error = ex.Message });
-        }
+        var result = await svc.RegisterAsync(productId, request);
+        return Results.Created($"/api/products/{productId}/movements/{result.Id}", result);
     }
 
     private static async Task<IResult> GetAll(Guid productId, IStockMovementService svc)

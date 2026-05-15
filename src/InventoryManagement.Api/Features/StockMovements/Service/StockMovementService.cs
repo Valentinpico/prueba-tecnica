@@ -1,3 +1,4 @@
+using InventoryManagement.Api.Common.Exceptions;
 using InventoryManagement.Api.Features.Products;
 using InventoryManagement.Api.Features.StockMovements.Models;
 
@@ -8,10 +9,10 @@ public class StockMovementService(IStockMovementRepository movementRepository, I
     public async Task<StockMovementDto> RegisterAsync(Guid productId, RegisterMovementRequest request)
     {
         var product = await productRepository.GetByIdAsync(productId)
-            ?? throw new KeyNotFoundException($"Product {productId} not found.");
+            ?? throw new NotFoundException($"Product {productId} not found.");
 
         if (request.Type == MovementType.Outbound && request.Quantity > product.QuantityInStock)
-            throw new InvalidOperationException(
+            throw new UnprocessableException(
                 $"Insufficient stock. Available: {product.QuantityInStock}, requested: {request.Quantity}.");
 
         product.QuantityInStock += request.Type == MovementType.Inbound

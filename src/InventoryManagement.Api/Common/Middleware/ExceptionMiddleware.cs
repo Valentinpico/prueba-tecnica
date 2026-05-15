@@ -1,3 +1,5 @@
+using InventoryManagement.Api.Common.Exceptions;
+
 namespace InventoryManagement.Api.Common.Middleware;
 
 public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
@@ -15,17 +17,18 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = ex switch
             {
-                ArgumentException => StatusCodes.Status400BadRequest,
+                NotFoundException          => StatusCodes.Status404NotFound,
+                ConflictException          => StatusCodes.Status409Conflict,
+                UnprocessableException     => StatusCodes.Status422UnprocessableEntity,
+                ArgumentException          => StatusCodes.Status400BadRequest,
                 UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-                KeyNotFoundException => StatusCodes.Status404NotFound,
-                InvalidOperationException => StatusCodes.Status409Conflict,
-                _ => StatusCodes.Status500InternalServerError,
+                _                          => StatusCodes.Status500InternalServerError,
             };
 
             await context.Response.WriteAsJsonAsync(new
             {
                 status = context.Response.StatusCode,
-                message = ex.Message,
+                error  = ex.Message,
             });
         }
     }

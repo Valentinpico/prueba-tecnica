@@ -42,15 +42,8 @@ public static class ProductEndpoints
         if (!validation.IsValid)
             return Results.ValidationProblem(validation.ToDictionary());
 
-        try
-        {
-            var result = await svc.CreateAsync(request);
-            return Results.Created($"/api/products/{result.Id}", result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Results.Conflict(new { error = ex.Message });
-        }
+        var result = await svc.CreateAsync(request);
+        return Results.Created($"/api/products/{result.Id}", result);
     }
 
     private static async Task<IResult> Update(
@@ -63,27 +56,13 @@ public static class ProductEndpoints
         if (!validation.IsValid)
             return Results.ValidationProblem(validation.ToDictionary());
 
-        try
-        {
-            var result = await svc.UpdateAsync(id, request);
-            return Results.Ok(result);
-        }
-        catch (KeyNotFoundException)
-        {
-            return Results.NotFound();
-        }
+        var result = await svc.UpdateAsync(id, request);
+        return Results.Ok(result);
     }
 
     private static async Task<IResult> Delete(Guid id, IProductService svc)
     {
-        try
-        {
-            await svc.DeleteAsync(id);
-            return Results.NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return Results.NotFound();
-        }
+        await svc.DeleteAsync(id);
+        return Results.NoContent();
     }
 }

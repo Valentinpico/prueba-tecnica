@@ -1,4 +1,5 @@
 using FluentAssertions;
+using InventoryManagement.Api.Common.Exceptions;
 using InventoryManagement.Api.Features.Products;
 using InventoryManagement.Api.Features.Products.Models;
 using Moq;
@@ -33,18 +34,18 @@ public class ProductServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_duplicate_sku_throws_InvalidOperationException()
+    public async Task CreateAsync_duplicate_sku_throws_ConflictException()
     {
         var request = new CreateProductRequest("Widget", "W-001", "Parts", 10, 9.99m);
         _repo.Setup(r => r.ExistsBySKUAsync("W-001", null)).ReturnsAsync(true);
 
         var act = async () => await _sut.CreateAsync(request);
 
-        await act.Should().ThrowAsync<InvalidOperationException>();
+        await act.Should().ThrowAsync<ConflictException>();
     }
 
     [Fact]
-    public async Task UpdateAsync_product_not_found_throws_KeyNotFoundException()
+    public async Task UpdateAsync_product_not_found_throws_NotFoundException()
     {
         var id = Guid.NewGuid();
         var request = new UpdateProductRequest("Widget", "Parts", 10, 9.99m);
@@ -52,18 +53,18 @@ public class ProductServiceTests
 
         var act = async () => await _sut.UpdateAsync(id, request);
 
-        await act.Should().ThrowAsync<KeyNotFoundException>();
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 
     [Fact]
-    public async Task DeleteAsync_product_not_found_throws_KeyNotFoundException()
+    public async Task DeleteAsync_product_not_found_throws_NotFoundException()
     {
         var id = Guid.NewGuid();
         _repo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync((Product?)null);
 
         var act = async () => await _sut.DeleteAsync(id);
 
-        await act.Should().ThrowAsync<KeyNotFoundException>();
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 
     [Fact]

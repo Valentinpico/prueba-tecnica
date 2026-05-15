@@ -1,4 +1,5 @@
 using FluentAssertions;
+using InventoryManagement.Api.Common.Exceptions;
 using InventoryManagement.Api.Features.Products;
 using InventoryManagement.Api.Features.Products.Models;
 using InventoryManagement.Api.Features.StockMovements;
@@ -19,7 +20,7 @@ public class StockMovementServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_outbound_exceeds_stock_throws_InvalidOperationException_with_message()
+    public async Task RegisterAsync_outbound_exceeds_stock_throws_UnprocessableException_with_message()
     {
         var productId = Guid.NewGuid();
         var product = new Product { Id = productId, Name = "Widget", SKU = "W-1", Category = "Parts", QuantityInStock = 5, UnitPrice = 1m };
@@ -28,7 +29,7 @@ public class StockMovementServiceTests
         var request = new RegisterMovementRequest(MovementType.Outbound, 10, "Sale");
         var act = async () => await _sut.RegisterAsync(productId, request);
 
-        var ex = await act.Should().ThrowAsync<InvalidOperationException>();
+        var ex = await act.Should().ThrowAsync<UnprocessableException>();
         ex.Which.Message.Should().Contain("Insufficient stock");
     }
 
@@ -65,7 +66,7 @@ public class StockMovementServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_product_not_found_throws_KeyNotFoundException()
+    public async Task RegisterAsync_product_not_found_throws_NotFoundException()
     {
         var productId = Guid.NewGuid();
         _prodRepo.Setup(r => r.GetByIdAsync(productId)).ReturnsAsync((Product?)null);
@@ -73,7 +74,7 @@ public class StockMovementServiceTests
         var request = new RegisterMovementRequest(MovementType.Inbound, 5, "Restock");
         var act = async () => await _sut.RegisterAsync(productId, request);
 
-        await act.Should().ThrowAsync<KeyNotFoundException>();
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 
     [Fact]
