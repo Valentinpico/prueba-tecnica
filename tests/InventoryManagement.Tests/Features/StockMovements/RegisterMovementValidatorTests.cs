@@ -2,7 +2,7 @@ using FluentAssertions;
 using InventoryManagement.Api.Features.Products.Models;
 using InventoryManagement.Api.Features.StockMovements.Models;
 using InventoryManagement.Api.Features.StockMovements.Validators;
-using InventoryManagement.Api.Infrastructure.Persistence;
+using InventoryManagement.Api.Common.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Moq;

@@ -1,6 +1,6 @@
 using FluentValidation;
 using InventoryManagement.Api.Features.StockMovements.Models;
-using InventoryManagement.Api.Infrastructure.Persistence;
+using InventoryManagement.Api.Common.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryManagement.Api.Features.StockMovements.Validators;
