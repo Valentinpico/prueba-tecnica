@@ -9,8 +9,8 @@ public class RegisterMovementValidator : AbstractValidator<RegisterMovementReque
 {
     public RegisterMovementValidator()
     {
-        RuleFor(x => x.Quantity).GreaterThan(0).WithMessage("Quantity must be greater than zero.");
-        RuleFor(x => x.Reason).NotEmpty().MaximumLength(500);
+        RuleFor(x => x.Quantity).GreaterThan(0).WithMessage("La cantidad debe ser mayor a cero.");
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("El motivo es obligatorio.").MaximumLength(500).WithMessage("El motivo no puede exceder 500 caracteres.");
     }
 }
 

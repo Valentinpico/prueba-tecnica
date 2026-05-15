@@ -1,3 +1,4 @@
+@using System.Text.Json
 @inject ProductApiService ProductApi
 
 <div class="card mt-4 border-0 shadow-sm">
@@ -13,7 +14,7 @@
             <div class="alert alert-success py-2 small">Movimiento registrado con éxito.</div>
         }
 
-        <EditForm Model="_form" OnValidSubmit="HandleSubmit">
+        <EditForm Model="_form" OnSubmit="HandleSubmit">
             <div class="row g-2 align-items-end">
                 <div class="col-sm-2">
                     <label class="form-label small text-muted mb-1">Tipo</label>
@@ -28,7 +29,13 @@
                 </div>
                 <div class="col-sm-5">
                     <label class="form-label small text-muted mb-1">Motivo</label>
-                    <InputText class="form-control form-control-sm" @bind-Value="_form.Reason" placeholder="Ej: Orden de compra #123" />
+                    <InputText class="form-control form-control-sm @(_reasonInvalid ? "is-invalid" : "")"
+                               @bind-Value="_form.Reason"
+                               placeholder="Ej: Orden de compra #123" />
+                    @if (_reasonInvalid)
+                    {
+                        <div class="invalid-feedback">El motivo es obligatorio.</div>
+                    }
                 </div>
                 <div class="col-sm-3">
                     <button type="submit" class="btn btn-sm btn-primary w-100" disabled="@_loading">
@@ -45,16 +52,30 @@
     [Parameter, EditorRequired] public Guid ProductId { get; set; }
     [Parameter] public EventCallback OnMovementRegistered { get; set; }
 
-    private readonly MovementForm _form = new() { Type = "Inbound" };
+    private readonly MovementForm _form = new() { Type = "Inbound", Quantity = 1 };
     private bool _loading;
     private string? _error;
     private bool _success;
+    private bool _reasonInvalid;
 
     private async Task HandleSubmit()
     {
-        _loading = true;
         _error = null;
         _success = false;
+        _reasonInvalid = false;
+
+        if (string.IsNullOrWhiteSpace(_form.Reason))
+        {
+            _reasonInvalid = true;
+            return;
+        }
+        if (_form.Quantity <= 0)
+        {
+            _error = "La cantidad debe ser mayor a cero.";
+            return;
+        }
+
+        _loading = true;
 
         var response = await ProductApi.RegisterMovementAsync(
             ProductId,
@@ -63,7 +84,7 @@
         if (response.IsSuccessStatusCode)
         {
             _success = true;
-            _form.Quantity = 0;
+            _form.Quantity = 1;
             _form.Reason = "";
             await OnMovementRegistered.InvokeAsync();
         }
@@ -73,11 +94,34 @@
             {
                 System.Net.HttpStatusCode.UnprocessableEntity => "Stock insuficiente para esta salida.",
                 System.Net.HttpStatusCode.NotFound => "Producto no encontrado.",
+                System.Net.HttpStatusCode.BadRequest => await ParseValidationErrors(response),
                 _ => $"Error inesperado ({(int)response.StatusCode})."
             };
         }
 
         _loading = false;
+    }
+
+    private static async Task<string> ParseValidationErrors(HttpResponseMessage response)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("errors", out var errors))
+            {
+                var msgs = new List<string>();
+                foreach (var field in errors.EnumerateObject())
+                    foreach (var msg in field.Value.EnumerateArray())
+                    {
+                        var s = msg.GetString();
+                        if (!string.IsNullOrEmpty(s)) msgs.Add(s);
+                    }
+                if (msgs.Count > 0) return string.Join(". ", msgs);
+            }
+        }
+        catch { }
+        return "Error de validación.";
     }
 
     private class MovementForm

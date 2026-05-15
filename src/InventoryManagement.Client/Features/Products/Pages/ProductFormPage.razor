@@ -1,6 +1,7 @@
 @page "/products/new"
 @page "/products/{Id:guid}/edit"
 @attribute [Authorize]
+@using System.Text.Json
 @inject ProductApiService ProductApi
 @inject NavigationManager Nav
 
@@ -126,12 +127,34 @@ else
             _error = response.StatusCode switch
             {
                 System.Net.HttpStatusCode.Conflict => "Ya existe un producto con ese SKU.",
-                System.Net.HttpStatusCode.BadRequest => "Error de validación. Revisá los campos.",
+                System.Net.HttpStatusCode.BadRequest => await ParseValidationErrors(response),
                 _ => $"Error inesperado ({(int)response.StatusCode})."
             };
         }
 
         _saving = false;
+    }
+
+    private static async Task<string> ParseValidationErrors(HttpResponseMessage response)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("errors", out var errors))
+            {
+                var msgs = new List<string>();
+                foreach (var field in errors.EnumerateObject())
+                    foreach (var msg in field.Value.EnumerateArray())
+                    {
+                        var s = msg.GetString();
+                        if (!string.IsNullOrEmpty(s)) msgs.Add(s);
+                    }
+                if (msgs.Count > 0) return string.Join(". ", msgs);
+            }
+        }
+        catch { }
+        return "Error de validación.";
     }
 
     private class ProductForm

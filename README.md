@@ -12,8 +12,8 @@ docker compose up --build
 ```
 
 - Client: http://localhost:3000
-- API: http://localhost:5000
-- Swagger: http://localhost:5000/swagger
+- API: http://localhost:5001
+- Swagger: http://localhost:5001/swagger
 
 ## Local Dev (without Docker)
 
