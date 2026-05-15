@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using FluentValidation;
 using InventoryManagement.Api.Common.BackgroundServices;
 using InventoryManagement.Api.Common.Persistence;
@@ -17,6 +18,9 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration config)
     {
+        services.ConfigureHttpJsonOptions(opts =>
+            opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
         services.AddDbContext<AppDbContext>(opts =>
             opts.UseSqlServer(config.GetConnectionString("DefaultConnection")));
 

@@ -4,20 +4,20 @@
 @inject NavigationManager Nav
 @inject IConfiguration Config
 
-<PageTitle>Products — Inventory</PageTitle>
+<PageTitle>Productos — Inventario</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Products</h3>
-    <a class="btn btn-primary" href="/products/new">+ Add product</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-semibold mb-0">Productos</h4>
+    <a class="btn btn-primary btn-sm" href="/products/new">+ Agregar producto</a>
 </div>
 
-<div class="row g-2 mb-3">
+<div class="row g-2 mb-4">
     <div class="col-md-4">
-        <input class="form-control" placeholder="Filter by category" @bind="_categoryFilter" @bind:event="oninput" @onkeyup="LoadProducts" />
+        <input class="form-control form-control-sm" placeholder="Filtrar por categoría" @bind="_categoryFilter" @bind:event="oninput" @onkeyup="LoadProducts" />
     </div>
     <div class="col-md-3">
-        <div class="input-group">
-            <span class="input-group-text">Low stock ≤</span>
+        <div class="input-group input-group-sm">
+            <span class="input-group-text">Stock bajo ≤</span>
             <input type="number" class="form-control" @bind="_thresholdFilter" @bind:event="oninput" @onkeyup="LoadProducts" />
         </div>
     </div>
@@ -25,44 +25,44 @@
 
 @if (_loading)
 {
-    <div class="text-center my-5"><span class="spinner-border"></span></div>
+    <div class="text-center my-5"><span class="spinner-border text-secondary"></span></div>
 }
 else if (_products.Count == 0)
 {
-    <p class="text-muted">No products found.</p>
+    <p class="text-muted">Sin productos.</p>
 }
 else
 {
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Name</th>
+            <thead>
+                <tr class="text-muted small">
+                    <th>Nombre</th>
                     <th>SKU</th>
-                    <th>Category</th>
+                    <th>Categoría</th>
                     <th class="text-end">Stock</th>
-                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Precio</th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var p in _products)
                 {
-                    var rowClass = p.QuantityInStock <= _lowStockThreshold ? "table-danger" : "";
-                    <tr class="@rowClass">
-                        <td>@p.Name</td>
-                        <td><code>@p.SKU</code></td>
-                        <td>@p.Category</td>
+                    var isLow = p.QuantityInStock <= _lowStockThreshold;
+                    <tr class="@(isLow ? "table-danger" : "")">
+                        <td class="fw-medium">@p.Name</td>
+                        <td><code class="text-secondary">@p.SKU</code></td>
+                        <td><span class="badge bg-light text-dark border">@p.Category</span></td>
                         <td class="text-end">
                             @p.QuantityInStock
-                            @if (p.QuantityInStock <= _lowStockThreshold)
+                            @if (isLow)
                             {
-                                <span class="badge bg-danger ms-1">Low</span>
+                                <span class="badge bg-danger ms-1">Bajo</span>
                             }
                         </td>
                         <td class="text-end">@p.UnitPrice.ToString("C2")</td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary" href="/products/@p.Id">View</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/products/@p.Id">Ver</a>
                         </td>
                     </tr>
                 }

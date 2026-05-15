@@ -1,39 +1,39 @@
 @inject ProductApiService ProductApi
 
-<div class="card mt-4">
+<div class="card mt-4 border-0 shadow-sm">
     <div class="card-body">
-        <h5 class="card-title">Register Movement</h5>
+        <h6 class="fw-semibold mb-3">Registrar movimiento</h6>
 
         @if (_error is not null)
         {
-            <div class="alert alert-danger">@_error</div>
+            <div class="alert alert-danger py-2 small">@_error</div>
         }
         @if (_success)
         {
-            <div class="alert alert-success">Movement registered successfully.</div>
+            <div class="alert alert-success py-2 small">Movimiento registrado con éxito.</div>
         }
 
         <EditForm Model="_form" OnValidSubmit="HandleSubmit">
             <div class="row g-2 align-items-end">
-                <div class="col-md-2">
-                    <label class="form-label">Type</label>
-                    <InputSelect class="form-select" @bind-Value="_form.Type">
-                        <option value="Inbound">Inbound</option>
-                        <option value="Outbound">Outbound</option>
+                <div class="col-sm-2">
+                    <label class="form-label small text-muted mb-1">Tipo</label>
+                    <InputSelect class="form-select form-select-sm" @bind-Value="_form.Type">
+                        <option value="Inbound">Entrada</option>
+                        <option value="Outbound">Salida</option>
                     </InputSelect>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label">Quantity</label>
-                    <InputNumber class="form-control" @bind-Value="_form.Quantity" />
+                <div class="col-sm-2">
+                    <label class="form-label small text-muted mb-1">Cantidad</label>
+                    <InputNumber class="form-control form-control-sm" @bind-Value="_form.Quantity" min="1" />
                 </div>
-                <div class="col-md-5">
-                    <label class="form-label">Reason</label>
-                    <InputText class="form-control" @bind-Value="_form.Reason" placeholder="e.g. Customer order #123" />
+                <div class="col-sm-5">
+                    <label class="form-label small text-muted mb-1">Motivo</label>
+                    <InputText class="form-control form-control-sm" @bind-Value="_form.Reason" placeholder="Ej: Orden de compra #123" />
                 </div>
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-primary w-100" disabled="@_loading">
-                        @if (_loading) { <span class="spinner-border spinner-border-sm me-2"></span> }
-                        Register
+                <div class="col-sm-3">
+                    <button type="submit" class="btn btn-sm btn-primary w-100" disabled="@_loading">
+                        @if (_loading) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                        Registrar
                     </button>
                 </div>
             </div>
@@ -69,9 +69,12 @@
         }
         else
         {
-            _error = response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity
-                ? "Insufficient stock for this outbound movement."
-                : $"Error: {(int)response.StatusCode}";
+            _error = response.StatusCode switch
+            {
+                System.Net.HttpStatusCode.UnprocessableEntity => "Stock insuficiente para esta salida.",
+                System.Net.HttpStatusCode.NotFound => "Producto no encontrado.",
+                _ => $"Error inesperado ({(int)response.StatusCode})."
+            };
         }
 
         _loading = false;
@@ -80,7 +83,7 @@
     private class MovementForm
     {
         public string Type { get; set; } = "Inbound";
-        public int Quantity { get; set; }
+        public int Quantity { get; set; } = 1;
         public string Reason { get; set; } = "";
     }
 }

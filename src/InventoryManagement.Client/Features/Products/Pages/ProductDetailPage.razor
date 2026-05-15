@@ -3,50 +3,50 @@
 @inject ProductApiService ProductApi
 @inject NavigationManager Nav
 
-<PageTitle>Product Detail — Inventory</PageTitle>
+<PageTitle>Detalle — Inventario</PageTitle>
 
 @if (_product is null)
 {
-    <div class="text-center my-5"><span class="spinner-border"></span></div>
+    <div class="text-center my-5"><span class="spinner-border text-secondary"></span></div>
 }
 else
 {
     <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/products">Products</a></li>
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/products">Productos</a></li>
             <li class="breadcrumb-item active">@_product.Name</li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-start mb-4">
         <div>
-            <h3>@_product.Name <code class="fs-6 ms-2">@_product.SKU</code></h3>
-            <span class="badge bg-secondary me-2">@_product.Category</span>
-            <span class="text-muted small">Created @_product.CreatedAt.ToLocalTime().ToString("g") by @(_product.CreatedBy ?? "—")</span>
+            <h4 class="fw-semibold mb-1">@_product.Name <code class="fs-6 fw-normal text-secondary ms-2">@_product.SKU</code></h4>
+            <span class="badge bg-light text-dark border me-2">@_product.Category</span>
+            <span class="text-muted small">Creado @_product.CreatedAt.ToLocalTime().ToString("g") por @(_product.CreatedBy ?? "—")</span>
         </div>
-        <a class="btn btn-outline-secondary btn-sm" href="/products/@Id/edit">Edit</a>
+        <a class="btn btn-outline-secondary btn-sm" href="/products/@Id/edit">Editar</a>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <p class="card-text text-muted small mb-1">Stock</p>
-                    <h4 class="@(_product.QuantityInStock <= _lowStockThreshold ? "text-danger" : "")">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body py-3">
+                    <p class="text-muted small mb-1">Stock actual</p>
+                    <h3 class="mb-0 @(_product.QuantityInStock <= _lowStockThreshold ? "text-danger" : "")">
                         @_product.QuantityInStock
-                        @if (_product.QuantityInStock <= _lowStockThreshold)
-                        {
-                            <span class="badge bg-danger ms-1 fs-6">Low</span>
-                        }
-                    </h4>
+                    </h3>
+                    @if (_product.QuantityInStock <= _lowStockThreshold)
+                    {
+                        <span class="badge bg-danger mt-1">Bajo</span>
+                    }
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <p class="card-text text-muted small mb-1">Unit Price</p>
-                    <h4>@_product.UnitPrice.ToString("C2")</h4>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body py-3">
+                    <p class="text-muted small mb-1">Precio unitario</p>
+                    <h3 class="mb-0">@_product.UnitPrice.ToString("C2")</h3>
                 </div>
             </div>
         </div>
@@ -54,36 +54,36 @@ else
 
     <StockMovementForm ProductId="Id" OnMovementRegistered="Reload" />
 
-    <h5 class="mt-4 mb-3">Movement History</h5>
+    <h6 class="fw-semibold mt-4 mb-3">Historial de movimientos</h6>
 
     @if (_movements.Count == 0)
     {
-        <p class="text-muted">No movements recorded yet.</p>
+        <p class="text-muted small">Sin movimientos registrados.</p>
     }
     else
     {
         <div class="table-responsive">
             <table class="table table-sm align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th class="text-end">Quantity</th>
-                        <th>Reason</th>
+                <thead>
+                    <tr class="text-muted small">
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th class="text-end">Cantidad</th>
+                        <th>Motivo</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var m in _movements)
                     {
                         <tr>
-                            <td>@m.Timestamp.ToLocalTime().ToString("g")</td>
+                            <td class="small text-muted">@m.Timestamp.ToLocalTime().ToString("g")</td>
                             <td>
                                 <span class="badge @(m.Type == "Inbound" ? "bg-success" : "bg-warning text-dark")">
-                                    @m.Type
+                                    @(m.Type == "Inbound" ? "Entrada" : "Salida")
                                 </span>
                             </td>
-                            <td class="text-end">@m.Quantity</td>
-                            <td>@m.Reason</td>
+                            <td class="text-end fw-medium">@m.Quantity</td>
+                            <td class="small">@m.Reason</td>
                         </tr>
                     }
                 </tbody>
