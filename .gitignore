@@ -28,3 +28,5 @@ Thumbs.db
 CLAUDE.md
 email.txt
 dotnet_senior_exercise.md
+docs/
+*.lscache

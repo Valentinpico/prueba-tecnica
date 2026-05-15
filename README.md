@@ -11,14 +11,19 @@
 docker compose up --build
 ```
 
+Migrations and seed run automatically on startup. First boot takes ~60s while SQL Server initializes.
+
 - Client: http://localhost:3000
 - API: http://localhost:5001
 - Swagger: http://localhost:5001/swagger
 
 ## Local Dev (without Docker)
 
-1. Run SQL Server locally or adjust the connection string to use a SQLite provider.
-2. Update `src/InventoryManagement.Api/appsettings.Development.json` with your connection string.
+1. Run SQL Server locally and update the connection string in `src/InventoryManagement.Api/appsettings.Development.json`.
+2. Apply migrations:
+   ```bash
+   dotnet ef database update --project src/InventoryManagement.Api
+   ```
 3. Run the API:
    ```bash
    dotnet run --project src/InventoryManagement.Api
@@ -28,13 +33,7 @@ docker compose up --build
    dotnet run --project src/InventoryManagement.Client
    ```
 
-## Run Migrations
-
-```bash
-dotnet ef database update --project src/InventoryManagement.Api
-```
-
-Add a new migration:
+## Add a Migration
 
 ```bash
 dotnet ef migrations add <MigrationName> --project src/InventoryManagement.Api
