@@ -1,0 +1,31 @@
+## .NET
+bin/
+bin
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+
+## Logs
+logs/
+*.log
+
+## User secrets
+appsettings.*.local.json
+
+## NuGet
+*.nupkg
+packages/
+
+## Bootstrap (served via CDN)
+wwwroot/lib/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Repo-internal files (not part of the submission)
+CLAUDE.md
+email.txt
+dotnet_senior_exercise.md
