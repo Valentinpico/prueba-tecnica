@@ -10,8 +10,7 @@ RUN dotnet restore src/InventoryManagement.Api/InventoryManagement.Api.csproj
 COPY src/InventoryManagement.Api/ src/InventoryManagement.Api/
 RUN dotnet publish src/InventoryManagement.Api/InventoryManagement.Api.csproj \
     -c Release \
-    -o /out \
-    --no-restore
+    -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app

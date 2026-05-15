@@ -10,8 +10,7 @@ RUN dotnet restore src/InventoryManagement.Client/InventoryManagement.Client.csp
 COPY src/InventoryManagement.Client/ src/InventoryManagement.Client/
 RUN dotnet publish src/InventoryManagement.Client/InventoryManagement.Client.csproj \
     -c Release \
-    -o /out \
-    --no-restore
+    -o /out
 
 FROM nginx:alpine
 COPY --from=build /out/wwwroot /usr/share/nginx/html
