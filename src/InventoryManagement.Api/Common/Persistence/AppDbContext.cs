@@ -30,7 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
                 entry.Entity.CreatedAt = now;
                 entry.Entity.CreatedBy = user;
             }
-            if (entry.State is EntityState.Added or EntityState.Modified)
+            if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedBy = user;
                 entry.Entity.UpdatedAt = now;
